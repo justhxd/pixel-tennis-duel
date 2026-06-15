@@ -468,3 +468,30 @@ Do not copy existing anime characters, uniforms, logos, or poses too closely.
 - 可以参考“原创运动番”“热血网球”“街机像素体育”的抽象风格方向。
 - 如果使用第三方素材，必须记录许可证和来源链接。
 - 商业发布前，需要再次确认所有 AI 工具和素材来源的使用条款。
+
+## Git Checkpoint Workflow
+
+后续每次较大的功能、素材或架构改动完成后，建议自动做一次 Git checkpoint。
+
+项目级规则写在 `AGENTS.md`，后续 Codex 进入这个仓库时应按该规则执行：
+
+1. 完成实现。
+2. 运行相关检查。
+3. 查看 `git status --short`。
+4. 暂存本次相关文件。
+5. 提交一个描述清楚的 commit。
+6. 推送当前分支到 `origin`。
+
+也可以手动运行脚本：
+
+```powershell
+.\scripts\git-checkpoint.ps1 -Message "Add character selection screen" -Push
+```
+
+不要在以下情况自动提交：
+
+- 只是讨论方案或阅读代码。
+- 实现还没完成。
+- 检查失败且未修复。
+- 改动里混入了和当前任务无关的用户文件。
+- 用户明确要求不要提交或不要推送。
