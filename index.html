@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>像素网球单机版</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="startScreen" class="start-screen" aria-label="开始游戏">
+        <div class="start-panel">
+          <div class="start-heading">
+            <span class="start-kicker">原创像素网球</span>
+            <h1>像素网球</h1>
+            <strong id="startStatus">资源加载中</strong>
+          </div>
+
+          <section class="character-select" aria-label="选择角色">
+            <div class="character-select-heading">
+              <span>选择角色</span>
+              <strong id="selectedCharacterName">默认男角色</strong>
+            </div>
+            <div id="characterChoices" class="character-grid" aria-label="角色列表"></div>
+          </section>
+
+          <div class="mode-choice single-mode-choice" aria-label="游戏模式">
+            <button id="startGame" class="primary-action" type="button" disabled>开始比赛</button>
+          </div>
+
+          <p class="start-note">单机对战电脑，移动、蓄力击球、释放必杀球，先赢得比赛。</p>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="game-screen is-hidden" aria-label="单机像素网球">
+        <section class="game-panel" aria-label="单机像素网球">
+          <canvas id="game" width="432" height="768" tabindex="0"></canvas>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
