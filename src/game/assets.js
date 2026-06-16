@@ -196,6 +196,9 @@ export const CHARACTER_OPTIONS = [
     atlasKey: "characterAtlasFemaleA",
     atlasSide: "player",
     thumbMirror: true,
+    visualScale: 0.78,
+    visualOffsetY: -6,
+    thumbOffsetY: -4,
   },
   {
     id: "female-b",
@@ -203,6 +206,9 @@ export const CHARACTER_OPTIONS = [
     description: "冷静型，黑红队服",
     atlasKey: "characterAtlasFemaleB",
     atlasSide: "player",
+    visualScale: 0.74,
+    visualOffsetY: -3,
+    thumbOffsetY: -2,
   },
 ];
 
@@ -282,6 +288,8 @@ export function getCharacterFrame(side, action = "idle", facing = "up", clock = 
     sh: rect.sh,
     dw: rect.dw,
     dh: CHARACTER_ATLAS.displayHeight,
+    scale: option?.visualScale ?? 1,
+    offsetY: option?.visualOffsetY ?? 0,
     mirror: side === "bottom" && facing === "left",
     frame,
     frames: config.frames,

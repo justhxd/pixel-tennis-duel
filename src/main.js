@@ -112,15 +112,20 @@ function drawCharacterThumb(canvas, option) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const row = option.atlasSide === "rival" ? 5 : 0;
+  const scale = option.visualScale ?? 1;
+  const dw = canvas.width * scale;
+  const dh = canvas.height * scale;
+  const dx = (canvas.width - dw) / 2;
+  const dy = canvas.height - dh + (option.thumbOffsetY ?? 0);
   if (option.thumbMirror) {
     ctx.save();
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(image, 0, row * 256, 256, 256, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, row * 256, 256, 256, dx, dy, dw, dh);
     ctx.restore();
     return;
   }
-  ctx.drawImage(image, 0, row * 256, 256, 256, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, row * 256, 256, 256, dx, dy, dw, dh);
 }
 
 function updateSelectedCharacterLabel() {

@@ -153,6 +153,21 @@ Row 9: rival serve,    4 frames, fps 4
 - 背景应透明；如果工具无法稳定输出透明背景，使用纯色背景后再抠图。
 - 玩家和对手可以是不同角色，但必须共用相同动作行和帧数。
 
+角色高度和大小范围：
+
+- 默认男角色是当前视觉基准。
+- 如果不设置 `visualScale`，建议源素材有效像素高度控制在：
+  - `idle`: `150-175px`
+  - `run`: `140-165px`
+  - `hit`: `140-170px`
+  - `special`: `135-175px`
+  - `serve`: `155-180px`
+- 游戏内目标视觉高度约为 `49-56px`，首页角色缩略图目标视觉高度约为 `32-37px`。
+- 新角色如果源素材明显偏大或偏小，优先在 `CHARACTER_OPTIONS` 中配置 `visualScale` 和 `visualOffsetY`，不要让不同角色的游戏内视觉高度差距超过约 `10%`。
+- 当前女性角色使用缩放配置对齐默认男角色：
+  - `female-a`: `visualScale: 0.78`, `visualOffsetY: -6`, `thumbOffsetY: -4`
+  - `female-b`: `visualScale: 0.74`, `visualOffsetY: -3`, `thumbOffsetY: -2`
+
 ## Sprite Mapping
 
 当前 `src/game/assets.js` 中的 `SPRITES` 定义了图集切片。新增或替换图集时，优先保持这些切片位置不变。

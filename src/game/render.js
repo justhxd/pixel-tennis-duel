@@ -235,10 +235,10 @@ function drawPlayer(ctx, state, player, color, side, assets, clock) {
   const spriteClock = getPlayerSpriteClock(state, player, clock);
   const spriteSide = player.spriteSide ?? side;
   const sprite = getCharacterFrame(spriteSide, player.action, player.facing, spriteClock, player.characterId);
-  const spriteW = sprite.dw;
-  const spriteH = sprite.dh;
+  const spriteW = sprite.dw * sprite.scale;
+  const spriteH = sprite.dh * sprite.scale;
   const spriteX = player.x - spriteW / 2;
-  const spriteY = player.y - spriteH + 24;
+  const spriteY = player.y - spriteH + 24 + sprite.offsetY;
   const didDraw = sprite.mirror
     ? drawMirroredSprite(ctx, assets, sprite, spriteX, spriteY, spriteW, spriteH)
     : drawSprite(ctx, assets, sprite, spriteX, spriteY, spriteW, spriteH);
