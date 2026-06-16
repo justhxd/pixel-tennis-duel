@@ -217,6 +217,8 @@ export const CHARACTER_OPTIONS = [
     description: "盘扣梅纹，青黑队服",
     atlasKey: "characterAtlasChineseFemale",
     atlasSide: "player",
+    thumbScale: 0.9,
+    thumbOffsetY: -4,
   },
 ];
 

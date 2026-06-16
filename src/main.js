@@ -112,7 +112,7 @@ function drawCharacterThumb(canvas, option) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const row = option.atlasSide === "rival" ? 5 : 0;
-  const scale = option.visualScale ?? 1;
+  const scale = option.thumbScale ?? option.visualScale ?? 1;
   const dw = canvas.width * scale;
   const dh = canvas.height * scale;
   const dx = (canvas.width - dw) / 2;
