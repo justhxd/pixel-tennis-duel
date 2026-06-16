@@ -195,6 +195,7 @@ export const CHARACTER_OPTIONS = [
     description: "活力型，白蓝队服",
     atlasKey: "characterAtlasFemaleA",
     atlasSide: "player",
+    thumbMirror: true,
   },
   {
     id: "female-b",

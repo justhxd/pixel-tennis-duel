@@ -112,6 +112,14 @@ function drawCharacterThumb(canvas, option) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const row = option.atlasSide === "rival" ? 5 : 0;
+  if (option.thumbMirror) {
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(image, 0, row * 256, 256, 256, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    return;
+  }
   ctx.drawImage(image, 0, row * 256, 256, 256, 0, 0, canvas.width, canvas.height);
 }
 
