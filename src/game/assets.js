@@ -160,6 +160,7 @@ export const ASSET_PATHS = {
   characterAtlas: "./public/assets/sprites/character-atlas-v4.png",
   characterAtlasFemaleA: "./public/assets/sprites/character-atlas-female-a-draft.png",
   characterAtlasFemaleB: "./public/assets/sprites/character-atlas-female-b-draft.png",
+  characterAtlasChineseFemale: "./public/assets/sprites/character-atlas-chinese-female-draft-v2.png",
   ui: "./public/assets/concepts/ui-sheet.png",
   vfx: "./public/assets/concepts/vfx-sheet.png",
   tennisBall: "./public/assets/sprites/tennis-ball-v3.png",
@@ -210,6 +211,13 @@ export const CHARACTER_OPTIONS = [
     visualOffsetY: -3,
     thumbOffsetY: -2,
   },
+  {
+    id: "chinese-female",
+    name: "梅影女角色",
+    description: "盘扣梅纹，青黑队服",
+    atlasKey: "characterAtlasChineseFemale",
+    atlasSide: "player",
+  },
 ];
 
 export const DEFAULT_CHARACTER_ID = "male-player";
@@ -220,6 +228,7 @@ export async function loadGameAssets() {
     characterAtlas,
     characterAtlasFemaleA,
     characterAtlasFemaleB,
+    characterAtlasChineseFemale,
     ui,
     vfx,
     tennisBall,
@@ -237,6 +246,7 @@ export async function loadGameAssets() {
     loadImage(ASSET_PATHS.characterAtlas),
     loadImage(ASSET_PATHS.characterAtlasFemaleA),
     loadImage(ASSET_PATHS.characterAtlasFemaleB),
+    loadImage(ASSET_PATHS.characterAtlasChineseFemale),
     loadImage(ASSET_PATHS.ui),
     loadImage(ASSET_PATHS.vfx),
     loadImage(ASSET_PATHS.tennisBall),
@@ -256,6 +266,7 @@ export async function loadGameAssets() {
     characterAtlas,
     characterAtlasFemaleA,
     characterAtlasFemaleB,
+    characterAtlasChineseFemale,
     ui,
     vfx: removeColorKey(vfx),
     tennisBall,
