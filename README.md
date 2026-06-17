@@ -168,6 +168,70 @@ Row 9: rival serve,    4 frames, fps 4
   - `female-a`: `visualScale: 0.78`, `visualOffsetY: -6`, `thumbOffsetY: -4`
   - `female-b`: `visualScale: 0.74`, `visualOffsetY: -3`, `thumbOffsetY: -2`
 
+角色 atlas 制作经验：
+
+- 不能只看整张生成图是否好看，必须按 `256x256` 单元格逐帧检查。
+- 生成器经常会画出看似 `4x10` 的图，但实际角色没有严格落在每个 `256x256` 网格内，直接切片会出现人物上下错位、腿脚被裁、相邻行串帧。
+- 每个单元格必须留边：角色、球拍、头发、鞋子都不能碰到 `x=0`、`x=256`、`y=0`、`y=256`。
+- 当前男角色脚底基准约为 `y=238`。新角色也应把脚底统一对齐到 `y=238` 左右，并在底部保留约 `18px` 空白。
+- 同一动作行必须是连续动画，不是四个随机姿势。尤其检查：
+  - `run`: 左脚前、过渡、右脚前、恢复，方向和身体角度要连续。
+  - `hit`: ready、backswing、contact、follow-through，要像一次挥拍过程。
+  - `serve`: ready、toss、racket up、follow-through，不能突然换身体比例。
+- 同一角色的头大小、腿长、球拍大小、服装细节必须跨 40 帧保持一致。
+- 不要在角色 atlas 里画独立 VFX、粒子、落点圈或大能量轨迹；这些应放到 VFX 图集。角色 atlas 里最多保留角色和球拍，发球帧里的球也要尽量小且贴近动作。
+- 透明 PNG 和 source PNG 必须同步更新。`*-source.png` 用洋红背景保存，透明版用于游戏加载。
+- 如果生成图不严格落格，优先从生成图中提取稳定的连续动作行，重新排进标准 `4列 x 10行` 网格，而不是只靠 CSS 或 `visualScale` 修补。
+- 如果只调整首页缩略图，游戏内仍可能暴露腿脚裁切或动画跳帧；素材本身必须先过关。
+
+梅影女角色本次踩坑记录：
+
+- 第一版人物比例接近目标，但动作行不连续，像不同姿势拼贴。
+- 后续版本虽然改善了比例，但多个帧脚底贴到单元格底边，首页和游戏内都出现腿脚显示不全。
+- 只加 `thumbScale` 只能修首页，不能修游戏内显示。
+- 正确处理方式是重建 `character-atlas-chinese-female-draft-v2-source.png` 和 `character-atlas-chinese-female-draft-v2.png`：
+  - 从较稳定的连续动作行提取角色。
+  - 重新排进标准 `1024x2560 / 4列 x 10行`。
+  - 每帧脚底对齐 `y=238`。
+  - 后 5 行复制前 5 行，保证 rival 行也连续、规范。
+  - 保证所有帧不碰边。
+
+推荐检查脚本：
+
+```powershell
+@'
+from PIL import Image
+from pathlib import Path
+
+path = Path("public/assets/sprites/character-atlas-new.png")
+im = Image.open(path).convert("RGBA")
+print("size", im.size)
+
+for row in range(10):
+    touches = []
+    heights = []
+    for col in range(4):
+        crop = im.crop((col * 256, row * 256, col * 256 + 256, row * 256 + 256))
+        box = crop.getchannel("A").point(lambda a: 255 if a >= 24 else 0).getbbox()
+        if not box:
+            touches.append((col, "empty"))
+            continue
+        l, t, r, b = box
+        heights.append(b - t)
+        if l <= 0 or t <= 0 or r >= 256 or b >= 256:
+            touches.append((col, box))
+    print(row, "avg height", round(sum(heights) / len(heights), 1), "touches", touches)
+'@ | python -
+```
+
+通过标准：
+
+- `size` 必须是 `(1024, 2560)`。
+- 每行必须有 4 个非空帧。
+- `touches` 必须为空。
+- `idle/run/hit/special/serve` 的有效高度应落在上面的推荐范围内。
+- 把 atlas 加到首页后，必须同时截图检查首页缩略图和游戏内角色。
+
 ## Sprite Mapping
 
 当前 `src/game/assets.js` 中的 `SPRITES` 定义了图集切片。新增或替换图集时，优先保持这些切片位置不变。
@@ -466,6 +530,12 @@ Do not copy existing anime characters, uniforms, logos, or poses too closely.
 - 角色 atlas 是否仍是 `1024x2560`。
 - 角色单帧是否仍是 `256x256`。
 - 角色显示尺寸 `82x82` 是否合适。
+- 每个 `256x256` 单元格是否都有足够留白，且没有任何像素碰到单元格边界。
+- 角色脚底是否统一对齐到约 `y=238`。
+- 每一行动作是否是连续动画，而不是四个不相关的姿势。
+- 同一角色在 40 帧里的头身比、腿长、服装、球拍大小是否一致。
+- 角色 atlas 是否没有混入独立 VFX、粒子、落点圈或大能量轨迹。
+- `*-source.png` 和透明 PNG 是否同步更新。
 - idle/run/hit/special/serve 是否都能播放。
 - 角色脚底是否稳定。
 - 球拍和特效是否被裁切。
