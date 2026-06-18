@@ -706,14 +706,13 @@ function drawCinematicOverlay(ctx, state, assets, clock) {
     if (spec.kind === "special") {
       drawAnimatedSpecialCutin(ctx, image, getSpecialCutinMotionSpec(state.cinematic, clock), clock);
     } else {
-      drawTemplateMangaImage(ctx, image, spec.kind);
+      drawCoverImage(ctx, image, 0, 0, GAME_WIDTH, GAME_HEIGHT);
     }
   } else {
     drawFallbackMangaBackdrop(ctx, spec.kind);
   }
 
   if (spec.kind === "special") {
-    drawDynamicCinematicCharacters(ctx, state, assets, spec, clock);
     const pulse = 1 + Math.sin(clock * 18) * 0.04;
     panel(ctx, 28, 42, 248, 94, "rgba(6, 12, 22, 0.78)");
     text(ctx, spec.title, 152, 78, Math.round(23 * pulse), "#ffe65d", "center");
@@ -726,8 +725,6 @@ function drawCinematicOverlay(ctx, state, assets, clock) {
   }
 
   drawWinnerFocus(ctx, spec);
-  drawDynamicCinematicCharacters(ctx, state, assets, spec, clock);
-  drawDynamicResultPanel(ctx, spec);
   drawResultContent(ctx, spec);
   ctx.restore();
 }
@@ -755,7 +752,6 @@ export function getCinematicOverlaySpec(state) {
     return {
       kind: "special",
       assetKey: "specialCutin",
-      winner,
       title: "必杀球",
       subtitle: `${winnerProfile.name} 爆发`,
       prompt: "压制回击",
@@ -841,181 +837,6 @@ function drawHudPointLabel(ctx, label) {
   spec.lines.forEach((line) => {
     text(ctx, line.text, line.x, line.y, line.size, line.color, "center");
   });
-}
-
-function drawTemplateMangaImage(ctx, image, kind) {
-  ctx.save();
-  ctx.globalAlpha = kind === "match" ? 0.32 : 0.28;
-  ctx.filter = "saturate(0.78) contrast(1.14) brightness(0.6)";
-  drawCoverImage(ctx, image, 0, 0, GAME_WIDTH, GAME_HEIGHT);
-  ctx.restore();
-
-  const wash = ctx.createLinearGradient(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  wash.addColorStop(0, kind === "match" ? "rgba(7, 19, 34, 0.54)" : "rgba(4, 10, 18, 0.62)");
-  wash.addColorStop(0.58, "rgba(5, 12, 20, 0.42)");
-  wash.addColorStop(1, kind === "match" ? "rgba(40, 8, 18, 0.42)" : "rgba(8, 24, 40, 0.52)");
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-
-  drawMangaSpeedLines(ctx, kind);
-}
-
-function drawMangaSpeedLines(ctx, kind) {
-  ctx.save();
-  ctx.globalAlpha = kind === "match" ? 0.34 : 0.28;
-  ctx.strokeStyle = kind === "match" ? "#ffe65d" : "#7ee7ff";
-  ctx.lineWidth = 2;
-  const focusY = kind === "match" ? 144 : 206;
-  for (let i = 0; i < 18; i += 1) {
-    const x = i * 26;
-    line(ctx, x, 0, 216 + (i - 9) * 8, focusY);
-    line(ctx, GAME_WIDTH - x, GAME_HEIGHT, 216 - (i - 9) * 10, focusY + 76);
-  }
-  ctx.restore();
-}
-
-function drawDynamicCinematicCharacters(ctx, state, assets, spec, clock) {
-  if (spec.kind === "special") {
-    drawSpecialCinematicCharacters(ctx, state, assets, spec, clock);
-    return;
-  }
-
-  drawResultCinematicCharacters(ctx, state, assets, spec, clock);
-}
-
-function drawSpecialCinematicCharacters(ctx, state, assets, spec, clock) {
-  const winner = spec.winner === "rival" ? "rival" : "player";
-  const loser = winner === "player" ? "rival" : "player";
-  const hitterLayout = winner === "player"
-    ? { x: 130, y: 642, height: 392, action: "special", facing: "right", mirror: false, alpha: 1, glow: "#7ee7ff", phase: 0.2 }
-    : { x: 310, y: 338, height: 286, action: "special", facing: "left", mirror: true, alpha: 1, glow: "#ff9aa4", phase: 0.4 };
-  const defenderLayout = winner === "player"
-    ? { x: 326, y: 286, height: 218, action: "ready", facing: "left", mirror: true, alpha: 0.76, glow: "#ff9aa4", phase: 0.8 }
-    : { x: 112, y: 650, height: 330, action: "hit", facing: "right", mirror: false, alpha: 0.76, glow: "#7ee7ff", phase: 0.6 };
-
-  drawCinematicCharacter(ctx, assets, getCinematicActor(state, loser), loser, defenderLayout, clock);
-  drawSpecialEnergyCore(ctx, winner);
-  drawCinematicCharacter(ctx, assets, getCinematicActor(state, winner), winner, hitterLayout, clock);
-}
-
-function drawResultCinematicCharacters(ctx, state, assets, spec, clock) {
-  const winner = spec.winner === "rival" ? "rival" : "player";
-  const loser = winner === "player" ? "rival" : "player";
-  const match = spec.kind === "match";
-  const anchorY = match ? 570 : 358;
-  const baseHeight = match ? 346 : 276;
-  const layouts = {
-    player: {
-      x: match ? 106 : 104,
-      y: anchorY,
-      height: baseHeight,
-      action: winner === "player" ? "hit" : "idle",
-      facing: "right",
-      mirror: false,
-      alpha: winner === "player" ? 1 : 0.74,
-      glow: "#7ee7ff",
-      phase: 0.15,
-    },
-    rival: {
-      x: match ? 318 : 324,
-      y: anchorY,
-      height: baseHeight,
-      action: winner === "rival" ? "hit" : "idle",
-      facing: "left",
-      mirror: true,
-      alpha: winner === "rival" ? 1 : 0.74,
-      glow: "#ff9aa4",
-      phase: 0.45,
-    },
-  };
-
-  drawCinematicCharacter(ctx, assets, getCinematicActor(state, loser), loser, layouts[loser], clock);
-  drawCinematicCharacter(ctx, assets, getCinematicActor(state, winner), winner, {
-    ...layouts[winner],
-    height: layouts[winner].height * 1.08,
-  }, clock);
-}
-
-function drawCinematicCharacter(ctx, assets, actor, side, layout, clock) {
-  const spriteSide = side === "player" ? "bottom" : "top";
-  const sprite = getCharacterFrame(spriteSide, layout.action, layout.facing, clock + (layout.phase ?? 0), actor?.characterId);
-  const image = assets?.[sprite.image];
-  if (!image) {
-    return;
-  }
-
-  const drawHeight = layout.height * (sprite.scale ?? 1);
-  const drawWidth = drawHeight * (sprite.sw / sprite.sh);
-  const mirror = layout.mirror ?? sprite.mirror;
-
-  drawCharacterStageShadow(ctx, layout.x, layout.y, drawWidth * 0.44, layout.alpha ?? 1);
-
-  ctx.save();
-  ctx.globalAlpha = layout.alpha ?? 1;
-  ctx.shadowColor = layout.glow ?? "#f7fbff";
-  ctx.shadowBlur = 18;
-  ctx.translate(Math.round(layout.x), Math.round(layout.y));
-  if (mirror) {
-    ctx.scale(-1, 1);
-  }
-  ctx.drawImage(
-    image,
-    sprite.sx,
-    sprite.sy,
-    sprite.sw,
-    sprite.sh,
-    -drawWidth / 2,
-    -drawHeight,
-    drawWidth,
-    drawHeight,
-  );
-  ctx.restore();
-}
-
-function drawCharacterStageShadow(ctx, x, y, width, alpha) {
-  ctx.save();
-  ctx.globalAlpha = 0.36 * alpha;
-  ctx.fillStyle = "#02060a";
-  ctx.beginPath();
-  ctx.ellipse(x, y - 8, width, Math.max(10, width * 0.16), 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawSpecialEnergyCore(ctx, winner) {
-  const coreX = winner === "player" ? 222 : 210;
-  const coreY = winner === "player" ? 346 : 384;
-  const glow = ctx.createRadialGradient(coreX, coreY, 10, coreX, coreY, 132);
-  glow.addColorStop(0, "rgba(255, 246, 106, 0.62)");
-  glow.addColorStop(0.32, "rgba(126, 231, 255, 0.28)");
-  glow.addColorStop(1, "rgba(126, 231, 255, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-}
-
-function drawDynamicResultPanel(ctx, spec) {
-  const box = spec.contentBox;
-  ctx.save();
-  ctx.fillStyle = spec.kind === "match" ? "rgba(4, 10, 18, 0.86)" : "rgba(4, 10, 18, 0.82)";
-  ctx.fillRect(box.x, box.y, box.width, box.height);
-  const tint = ctx.createLinearGradient(box.x, box.y, box.x + box.width, box.y);
-  tint.addColorStop(0, "rgba(126, 231, 255, 0.16)");
-  tint.addColorStop(0.52, "rgba(255, 230, 93, 0.05)");
-  tint.addColorStop(1, "rgba(255, 154, 164, 0.16)");
-  ctx.fillStyle = tint;
-  ctx.fillRect(box.x + 4, box.y + 4, box.width - 8, box.height - 8);
-
-  ctx.strokeStyle = spec.accent;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1);
-  ctx.strokeStyle = "rgba(247, 251, 255, 0.42)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(box.x + 7.5, box.y + 7.5, box.width - 15, box.height - 15);
-  ctx.restore();
-}
-
-function getCinematicActor(state, side) {
-  return side === "rival" ? state.rival : state.player;
 }
 
 function drawWinnerFocus(ctx, spec) {
@@ -1313,20 +1134,11 @@ function drawSpecialButtonProgress(ctx, image, x, y, size, progress, pulseSeed =
 }
 
 function drawAnimatedSpecialCutin(ctx, image, motion, clock) {
-  ctx.save();
-  ctx.globalAlpha = 0.34;
-  ctx.filter = "saturate(0.9) contrast(1.16) brightness(0.58)";
   drawCoverImage(ctx, image, 0, 0, GAME_WIDTH, GAME_HEIGHT, {
     scale: motion.imageScale,
     offsetX: motion.imageOffsetX,
     offsetY: motion.imageOffsetY,
   });
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = "rgba(2, 6, 12, 0.44)";
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  ctx.restore();
 
   const bandHeight = Math.ceil(GAME_HEIGHT / motion.sliceOffsets.length);
   motion.sliceOffsets.forEach((offset, index) => {
@@ -1335,8 +1147,7 @@ function drawAnimatedSpecialCutin(ctx, image, motion, clock) {
     ctx.beginPath();
     ctx.rect(0, y, GAME_WIDTH, bandHeight);
     ctx.clip();
-    ctx.filter = "saturate(1.1) contrast(1.2) brightness(0.72)";
-    ctx.globalAlpha = motion.sliceAlpha * (index % 2 === 0 ? 0.28 : 0.18);
+    ctx.globalAlpha = motion.sliceAlpha * (index % 2 === 0 ? 0.72 : 0.48);
     drawCoverImage(ctx, image, 0, 0, GAME_WIDTH, GAME_HEIGHT, {
       scale: motion.imageScale + 0.018,
       offsetX: offset,
