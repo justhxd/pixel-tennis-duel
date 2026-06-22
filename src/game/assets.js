@@ -253,6 +253,8 @@ export const CHARACTER_OPTIONS = [
   },
 ];
 
+export const PLAYER_CHARACTER_OPTIONS = CHARACTER_OPTIONS.filter((option) => option.id !== "male-rival");
+
 export const DEFAULT_CHARACTER_ID = "male-player";
 
 export async function loadGameAssets() {

@@ -3,7 +3,7 @@ import { createInput } from "./game/input.js";
 import { renderGame, renderLoadingScreen } from "./game/render.js";
 import { FIXED_TIMESTEP_SECONDS, GAME_HEIGHT, GAME_WIDTH, INPUT_BUFFER_SECONDS } from "./game/constants.js";
 import { canHitBall, cinematicBlocksPlay, dismissCoach, hitBall, movePlayer, restartMatch, stepBall, stepCharge, stepRival, togglePause, tryChargeHit, updateShotPreview } from "./game/model.js";
-import { CHARACTER_OPTIONS, DEFAULT_CHARACTER_ID, loadGameAssets } from "./game/assets.js";
+import { DEFAULT_CHARACTER_ID, loadGameAssets, PLAYER_CHARACTER_OPTIONS } from "./game/assets.js";
 import { createGameAudio } from "./game/audio.js";
 
 const canvas = document.querySelector("#game");
@@ -71,7 +71,7 @@ function renderCharacterChoices() {
   if (!characterChoices || !assets) return;
   characterChoices.textContent = "";
 
-  for (const option of CHARACTER_OPTIONS) {
+  for (const option of PLAYER_CHARACTER_OPTIONS) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `character-card${option.id === selectedCharacterId ? " is-selected" : ""}`;
@@ -129,7 +129,7 @@ function drawCharacterThumb(canvas, option) {
 }
 
 function updateSelectedCharacterLabel() {
-  const option = CHARACTER_OPTIONS.find((item) => item.id === selectedCharacterId) ?? CHARACTER_OPTIONS[0];
+  const option = PLAYER_CHARACTER_OPTIONS.find((item) => item.id === selectedCharacterId) ?? PLAYER_CHARACTER_OPTIONS[0];
   if (selectedCharacterName && option) {
     selectedCharacterName.textContent = option.name;
   }
