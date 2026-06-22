@@ -1,6 +1,6 @@
 import { canHitBall, getPointLabel } from "./model.js";
 import { BALL_VISUAL, CHARGE, COURT, GAME_HEIGHT, GAME_WIDTH, SERVE_COUNTDOWN_SECONDS, SHOT, SINGLES } from "./constants.js";
-import { drawSprite, getCharacterFrame, SPRITES } from "./assets.js";
+import { drawSprite, getCharacterFrame, getCinematicAssetKey, SPRITES } from "./assets.js";
 
 const RESULT_CHARACTER = {
   player: { name: "我方", sideLabel: "我方", accent: "#7ee7ff", focusX: 124 },
@@ -747,11 +747,13 @@ export function getCinematicOverlaySpec(state) {
     aces: { player: 0, rival: 0 },
     specialWinners: { player: 0, rival: 0 },
   };
+  const winnerActor = state[winner] ?? {};
+  const assetKey = getCinematicAssetKey(cinematic.kind, winnerActor.characterId);
 
   if (cinematic.kind === "special") {
     return {
       kind: "special",
-      assetKey: "specialCutin",
+      assetKey,
       title: "必杀球",
       subtitle: `${winnerProfile.name} 爆发`,
       prompt: "压制回击",
@@ -763,7 +765,7 @@ export function getCinematicOverlaySpec(state) {
     const resultLayout = RESULT_TEXT_LAYOUT.game;
     return {
       kind: "game",
-      assetKey: "gameResult",
+      assetKey,
       winner,
       winnerName: winnerProfile.name,
       sideLabel: winnerProfile.sideLabel,
@@ -791,7 +793,7 @@ export function getCinematicOverlaySpec(state) {
     const resultLayout = RESULT_TEXT_LAYOUT.match;
     return {
       kind: "match",
-      assetKey: "matchResult",
+      assetKey,
       winner,
       winnerName: winnerProfile.name,
       sideLabel: winnerProfile.sideLabel,

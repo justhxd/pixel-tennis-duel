@@ -127,6 +127,8 @@ export const SPRITES = {
   },
 };
 
+const CINEMATIC_ASSET_DIR = "./public/assets/sprites/candidates/cinematic-generated-v1";
+
 export const CHARACTER_ATLAS = {
   sourceWidth: 1024,
   sourceHeight: 2560,
@@ -173,6 +175,21 @@ export const ASSET_PATHS = {
   specialCutin: "./public/assets/sprites/manga-special-cutin-imagegen-v1.png",
   gameResult: "./public/assets/sprites/manga-game-result-imagegen-v1.png",
   matchResult: "./public/assets/sprites/manga-match-result-imagegen-v1.png",
+  femaleASpecialCutin: `${CINEMATIC_ASSET_DIR}/female-a-special-cutin-v1.png`,
+  femaleAGameResult: `${CINEMATIC_ASSET_DIR}/female-a-game-result-v1.png`,
+  femaleAMatchResult: `${CINEMATIC_ASSET_DIR}/female-a-match-result-v1.png`,
+  femaleBSpecialCutin: `${CINEMATIC_ASSET_DIR}/female-b-special-cutin-v1.png`,
+  femaleBGameResult: `${CINEMATIC_ASSET_DIR}/female-b-game-result-v1.png`,
+  femaleBMatchResult: `${CINEMATIC_ASSET_DIR}/female-b-match-result-v1.png`,
+  chineseFemaleSpecialCutin: `${CINEMATIC_ASSET_DIR}/chinese-female-special-cutin-v1.png`,
+  chineseFemaleGameResult: `${CINEMATIC_ASSET_DIR}/chinese-female-game-result-v1.png`,
+  chineseFemaleMatchResult: `${CINEMATIC_ASSET_DIR}/chinese-female-match-result-v1.png`,
+};
+
+const DEFAULT_CINEMATIC_ASSET_KEYS = {
+  special: "specialCutin",
+  game: "gameResult",
+  match: "matchResult",
 };
 
 export const CHARACTER_OPTIONS = [
@@ -200,6 +217,11 @@ export const CHARACTER_OPTIONS = [
     visualScale: 0.78,
     visualOffsetY: -6,
     thumbOffsetY: -4,
+    cinematicAssetKeys: {
+      special: "femaleASpecialCutin",
+      game: "femaleAGameResult",
+      match: "femaleAMatchResult",
+    },
   },
   {
     id: "female-b",
@@ -210,6 +232,11 @@ export const CHARACTER_OPTIONS = [
     visualScale: 0.74,
     visualOffsetY: -3,
     thumbOffsetY: -2,
+    cinematicAssetKeys: {
+      special: "femaleBSpecialCutin",
+      game: "femaleBGameResult",
+      match: "femaleBMatchResult",
+    },
   },
   {
     id: "chinese-female",
@@ -218,73 +245,36 @@ export const CHARACTER_OPTIONS = [
     atlasKey: "characterAtlasChineseFemale",
     atlasSide: "player",
     visualScale: 1.08,
+    cinematicAssetKeys: {
+      special: "chineseFemaleSpecialCutin",
+      game: "chineseFemaleGameResult",
+      match: "chineseFemaleMatchResult",
+    },
   },
 ];
 
 export const DEFAULT_CHARACTER_ID = "male-player";
 
 export async function loadGameAssets() {
-  const [
-    court,
-    characterAtlas,
-    characterAtlasFemaleA,
-    characterAtlasFemaleB,
-    characterAtlasChineseFemale,
-    ui,
-    vfx,
-    tennisBall,
-    hitSpark,
-    specialTrail,
-    landingRing,
-    hitButton,
-    specialButton,
-    chargeMeter,
-    specialCutin,
-    gameResult,
-    matchResult,
-  ] = await Promise.all([
-    loadImage(ASSET_PATHS.court),
-    loadImage(ASSET_PATHS.characterAtlas),
-    loadImage(ASSET_PATHS.characterAtlasFemaleA),
-    loadImage(ASSET_PATHS.characterAtlasFemaleB),
-    loadImage(ASSET_PATHS.characterAtlasChineseFemale),
-    loadImage(ASSET_PATHS.ui),
-    loadImage(ASSET_PATHS.vfx),
-    loadImage(ASSET_PATHS.tennisBall),
-    loadImage(ASSET_PATHS.hitSpark),
-    loadImage(ASSET_PATHS.specialTrail),
-    loadImage(ASSET_PATHS.landingRing),
-    loadImage(ASSET_PATHS.hitButton),
-    loadImage(ASSET_PATHS.specialButton),
-    loadImage(ASSET_PATHS.chargeMeter),
-    loadImage(ASSET_PATHS.specialCutin),
-    loadImage(ASSET_PATHS.gameResult),
-    loadImage(ASSET_PATHS.matchResult),
-  ]);
+  const assets = Object.fromEntries(
+    await Promise.all(
+      Object.entries(ASSET_PATHS).map(async ([key, path]) => [key, await loadImage(path)]),
+    ),
+  );
 
   return {
-    court,
-    characterAtlas,
-    characterAtlasFemaleA,
-    characterAtlasFemaleB,
-    characterAtlasChineseFemale,
-    ui,
-    vfx: removeColorKey(vfx),
-    tennisBall,
-    hitSpark,
-    specialTrail,
-    landingRing,
-    hitButton,
-    specialButton,
-    chargeMeter,
-    specialCutin,
-    gameResult,
-    matchResult,
+    ...assets,
+    vfx: removeColorKey(assets.vfx),
   };
 }
 
+export function getCinematicAssetKey(kind, characterId = "") {
+  const option = getCharacterOption(characterId);
+  return option?.cinematicAssetKeys?.[kind] ?? DEFAULT_CINEMATIC_ASSET_KEYS[kind] ?? null;
+}
+
 export function getCharacterFrame(side, action = "idle", facing = "up", clock = 0, characterId = "") {
-  const option = characterId ? CHARACTER_OPTIONS.find((item) => item.id === characterId) : null;
+  const option = getCharacterOption(characterId);
   const atlasSide = option?.atlasSide ?? (side === "bottom" ? "player" : "rival");
   const actionMap = CHARACTER_ATLAS.actions[atlasSide];
   const actionKey = actionMap[action] ? action : "idle";
@@ -307,6 +297,10 @@ export function getCharacterFrame(side, action = "idle", facing = "up", clock = 
     frames: config.frames,
     row: config.row,
   };
+}
+
+function getCharacterOption(characterId = "") {
+  return characterId ? CHARACTER_OPTIONS.find((item) => item.id === characterId) : null;
 }
 
 function getAtlasCellRect(column, row) {
