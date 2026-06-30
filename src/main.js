@@ -153,9 +153,7 @@ function renderRivalLevelChoices() {
 
     const name = document.createElement("strong");
     name.textContent = option.name;
-    const description = document.createElement("span");
-    description.textContent = option.description;
-    button.append(name, description);
+    button.append(name);
     button.addEventListener("click", () => {
       selectedRivalLevel = option.id;
       state.rivalLevel = selectedRivalLevel;

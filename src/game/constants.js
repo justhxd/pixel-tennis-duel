@@ -85,9 +85,9 @@ export const CINEMATIC = {
 export const DEFAULT_AI_LEVEL = "easy";
 
 export const AI_LEVEL_OPTIONS = [
-  { id: "easy", name: "简单", description: "当前强度" },
-  { id: "normal", name: "普通", description: "更稳回球" },
-  { id: "hard", name: "困难", description: "压迫打法" },
+  { id: "easy", name: "简单" },
+  { id: "normal", name: "普通" },
+  { id: "hard", name: "困难" },
 ];
 
 export const AI_LEVELS = {

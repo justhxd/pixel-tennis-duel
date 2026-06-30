@@ -181,6 +181,7 @@ body {
 
 .level-card {
   display: grid;
+  place-items: center;
   gap: 4px;
   min-height: 54px;
   padding: 8px 6px;
@@ -195,14 +196,6 @@ body {
 .level-card strong {
   color: #eaf8ff;
   font-size: 13px;
-}
-
-.level-card span {
-  overflow: hidden;
-  color: #8fa4b5;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .level-card.is-selected {
@@ -532,17 +525,10 @@ canvas {
 
   .level-card {
     min-height: 42px;
-    grid-template-columns: 58px 1fr;
-    align-items: center;
-    text-align: left;
   }
 
   .level-card strong {
     font-size: 12px;
-  }
-
-  .level-card span {
-    font-size: 10px;
   }
 
   .online-toolbar {
