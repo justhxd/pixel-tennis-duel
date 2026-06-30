@@ -173,6 +173,7 @@ export const ASSET_PATHS = {
   specialButton: "./public/assets/sprites/special-button.png",
   chargeMeter: "./public/assets/sprites/charge-meter-vertical.png",
   specialCutin: "./public/assets/sprites/manga-special-cutin-imagegen-v1.png",
+  maleRivalSpecialCutin: `${CINEMATIC_ASSET_DIR}/male-rival-special-cutin-v1.png`,
   gameResult: "./public/assets/sprites/manga-game-result-imagegen-v1.png",
   matchResult: "./public/assets/sprites/manga-match-result-imagegen-v1.png",
   femaleASpecialCutin: `${CINEMATIC_ASSET_DIR}/female-a-special-cutin-v1.png`,
@@ -206,6 +207,9 @@ export const CHARACTER_OPTIONS = [
     description: "红色队服，当前对手",
     atlasKey: "characterAtlas",
     atlasSide: "rival",
+    cinematicAssetKeys: {
+      special: "maleRivalSpecialCutin",
+    },
   },
   {
     id: "female-a",
