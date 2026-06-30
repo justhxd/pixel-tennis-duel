@@ -108,6 +108,7 @@ export const AI_LEVELS = {
     solidQuality: 0.55,
     sliceQuality: 0.72,
     spiritGain: 8,
+    specialChance: 0.35,
   },
   normal: {
     speed: 258,
@@ -126,6 +127,7 @@ export const AI_LEVELS = {
     solidQuality: 0.64,
     sliceQuality: 0.78,
     spiritGain: 10,
+    specialChance: 0.65,
   },
   hard: {
     speed: 286,
@@ -144,6 +146,7 @@ export const AI_LEVELS = {
     solidQuality: 0.72,
     sliceQuality: 0.84,
     spiritGain: 12,
+    specialChance: 1,
   },
 };
 

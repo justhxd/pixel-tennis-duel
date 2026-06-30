@@ -254,6 +254,7 @@ export function hitBallForSide(state, side = "player", aim = {}) {
   actor.action = special ? "special" : "hit";
   actor.actionTimer = special ? ACTION_HOLD.special : ACTION_HOLD.hit;
   state.feedback = {
+    actor: side,
     hitLabel: special ? "SPECIAL" : classifyHitLabel(quality, charge),
     hitQuality: quality,
     timer: HIT_FEEDBACK.displaySeconds,
@@ -474,6 +475,11 @@ export function stepRival(state, dt, random = Math.random) {
   }
 
   const aim = state.player.x < 216 ? 1 : -1;
+  if ((state.rival.spirit ?? 0) >= 100 && random() < ai.specialChance) {
+    hitBallForSide(state, "rival", { x: aim, y: 1, special: true });
+    return;
+  }
+
   const tacticRoll = random();
   const shortSlice = tacticRoll > ai.shortSliceMin && tacticRoll < ai.shortSliceMax;
   const quality = random() < ai.weakShotChance ? -0.7 : shortSlice ? ai.sliceQuality : ai.solidQuality;

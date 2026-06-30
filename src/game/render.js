@@ -574,9 +574,10 @@ function drawHitFeedback(ctx, state) {
     : rawLabel === "GOOD" || rawLabel === "CHARGE"
       ? "#7ee7ff"
       : "#f4f7ff";
+  const actor = state.feedback.actor === "rival" ? state.rival : state.player;
   ctx.save();
   ctx.globalAlpha = alpha;
-  text(ctx, label, state.player.x, state.player.y - 72, rawLabel === "SPECIAL" ? 18 : 16, color, "center");
+  text(ctx, label, actor.x, actor.y - 72, rawLabel === "SPECIAL" ? 18 : 16, color, "center");
   ctx.restore();
 }
 
