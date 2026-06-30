@@ -93,9 +93,7 @@ function renderCharacterChoices() {
     textWrap.className = "character-card-text";
     const name = document.createElement("strong");
     name.textContent = option.name;
-    const description = document.createElement("span");
-    description.textContent = option.description;
-    textWrap.append(name, description);
+    textWrap.append(name);
 
     button.append(thumb, textWrap);
     button.addEventListener("click", () => {

@@ -146,25 +146,16 @@ body {
 
 .character-card-text {
   display: grid;
-  gap: 3px;
+  align-items: center;
   min-width: 0;
 }
 
-.character-card-text strong,
-.character-card-text span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .character-card-text strong {
+  overflow: hidden;
   color: #eaf8ff;
   font-size: 13px;
-}
-
-.character-card-text span {
-  color: #8fa4b5;
-  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rival-level-select {
@@ -512,10 +503,6 @@ canvas {
 
   .character-card-text strong {
     font-size: 12px;
-  }
-
-  .character-card-text span {
-    font-size: 10px;
   }
 
   .level-choice {
