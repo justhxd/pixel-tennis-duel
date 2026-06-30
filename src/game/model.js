@@ -1,5 +1,7 @@
 import {
   AI,
+  AI_LEVELS,
+  DEFAULT_AI_LEVEL,
   CHARGE,
   CINEMATIC,
   COURT,
@@ -51,6 +53,7 @@ export function createInitialState() {
     serveCountdown: SERVE_COUNTDOWN_SECONDS,
     hitStopTimer: 0,
     server: "rival",
+    rivalLevel: DEFAULT_AI_LEVEL,
     pointNumber: 0,
     gamePointNumber: 0,
     rally: 0,
@@ -442,17 +445,18 @@ export function resolveLanding(state) {
 export function stepRival(state, dt, random = Math.random) {
   if (state.gameWinner || state.paused || state.ball.lastHitBy !== "player") return;
 
+  const ai = getRivalAiConfig(state);
   const intercept = predictRivalIntercept(state.ball);
   const targetX = clamp(intercept.x, COURT.left + 28, COURT.right - 28);
-  const targetY = clamp(intercept.y, AI.minY, AI.maxY);
-  const maxXStep = AI.speed * dt;
-  const maxYStep = AI.ySpeed * dt;
+  const targetY = clamp(intercept.y, ai.minY, ai.maxY);
+  const maxXStep = ai.speed * dt;
+  const maxYStep = ai.ySpeed * dt;
   state.rival.x += clamp(targetX - state.rival.x, -maxXStep, maxXStep);
   state.rival.y += clamp(targetY - state.rival.y, -maxYStep, maxYStep);
 
   if (!isBallInRivalStrikeZone(state)) {
-    const bounceAge = state.ball.bounceAge ?? AI.bounceSettleSeconds;
-    if (state.ball.special && state.ball.phase === "bounced" && bounceAge >= AI.bounceSettleSeconds && distance(state.rival, state.ball) > AI.reach + 42) {
+    const bounceAge = state.ball.bounceAge ?? ai.bounceSettleSeconds;
+    if (state.ball.special && state.ball.phase === "bounced" && bounceAge >= ai.bounceSettleSeconds && distance(state.rival, state.ball) > ai.reach + 42) {
       resolveScore(state, "player", state.ball.special ? "ACE" : "RIVAL MISS");
     }
     if (state.rival.actionTimer <= 0) {
@@ -463,16 +467,16 @@ export function stepRival(state, dt, random = Math.random) {
 
   const reach = distance(state.rival, state.ball);
   const pressure = state.ball.pressure ?? 1;
-  const mistakeChance = AI.baseMistake + (state.ball.special ? AI.specialMistake : 0) + Math.max(0, pressure - 1) * AI.pressureMistake;
-  if (reach > AI.reach + (state.ball.special ? -10 : 0) || random() < mistakeChance) {
+  const mistakeChance = ai.baseMistake + (state.ball.special ? ai.specialMistake : 0) + Math.max(0, pressure - 1) * ai.pressureMistake;
+  if (reach > ai.reach + (state.ball.special ? -10 : 0) || random() < mistakeChance) {
     resolveScore(state, "player", state.ball.special ? "ACE" : "RIVAL MISS");
     return;
   }
 
   const aim = state.player.x < 216 ? 1 : -1;
   const tacticRoll = random();
-  const shortSlice = tacticRoll > 0.22 && tacticRoll < 0.42;
-  const quality = random() < 0.14 ? -0.7 : shortSlice ? 0.72 : 0.55;
+  const shortSlice = tacticRoll > ai.shortSliceMin && tacticRoll < ai.shortSliceMax;
+  const quality = random() < ai.weakShotChance ? -0.7 : shortSlice ? ai.sliceQuality : ai.solidQuality;
   const shot = aimShot(state, "rival", {
     x: aim,
     y: shortSlice ? -1 : random() > 0.5 ? 0.4 : -0.2,
@@ -483,7 +487,7 @@ export function stepRival(state, dt, random = Math.random) {
   launchShot(state, "rival", shot);
   state.rival.action = "hit";
   state.rival.actionTimer = ACTION_HOLD.hit;
-  state.rival.spirit = clamp(state.rival.spirit + 8, 0, 100);
+  state.rival.spirit = clamp(state.rival.spirit + ai.spiritGain, 0, 100);
   state.rally += 1;
   updateRallyMilestone(state);
   state.message = shortSlice ? "INSIGHT" : "";
@@ -877,15 +881,20 @@ function isPointForMatch(state, player) {
     && state.games[player] + 1 - state.games[opponent] >= 2;
 }
 
+function getRivalAiConfig(state) {
+  return AI_LEVELS[state.rivalLevel] ?? AI;
+}
+
 function isBallInRivalStrikeZone(state) {
+  const ai = getRivalAiConfig(state);
   if (state.ball.lastHitBy !== "player" || state.ball.phase === "dead") return false;
   if (state.ball.y > COURT.netY - 12) return false;
   if (state.ball.height > STRIKE_HEIGHT.earlyMax) return false;
   if (state.ball.phase === "flying") return false;
-  if (state.ball.phase === "bounced" && (state.ball.bounceAge ?? AI.bounceSettleSeconds) < AI.bounceSettleSeconds) return false;
-  if (Math.abs(state.rival.x - state.ball.x) > AI.reach) return false;
-  if (Math.abs(state.rival.y - state.ball.y) > AI.verticalReach) return false;
-  return distance(state.rival, state.ball) <= AI.reach;
+  if (state.ball.phase === "bounced" && (state.ball.bounceAge ?? ai.bounceSettleSeconds) < ai.bounceSettleSeconds) return false;
+  if (Math.abs(state.rival.x - state.ball.x) > ai.reach) return false;
+  if (Math.abs(state.rival.y - state.ball.y) > ai.verticalReach) return false;
+  return distance(state.rival, state.ball) <= ai.reach;
 }
 
 function predictRivalIntercept(ball) {

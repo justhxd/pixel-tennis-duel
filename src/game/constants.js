@@ -82,18 +82,72 @@ export const CINEMATIC = {
   gameResultSeconds: 1.8,
 };
 
-export const AI = {
-  speed: 235,
-  ySpeed: 190,
-  minY: SINGLES.rivalTop + 14,
-  maxY: SINGLES.rivalBottom - 14,
-  reach: 76,
-  verticalReach: 50,
-  bounceSettleSeconds: 0.08,
-  baseMistake: 0.025,
-  specialMistake: 0.24,
-  pressureMistake: 0.12,
+export const DEFAULT_AI_LEVEL = "easy";
+
+export const AI_LEVEL_OPTIONS = [
+  { id: "easy", name: "简单", description: "当前强度" },
+  { id: "normal", name: "普通", description: "更稳回球" },
+  { id: "hard", name: "困难", description: "压迫打法" },
+];
+
+export const AI_LEVELS = {
+  easy: {
+    speed: 235,
+    ySpeed: 190,
+    minY: SINGLES.rivalTop + 14,
+    maxY: SINGLES.rivalBottom - 14,
+    reach: 76,
+    verticalReach: 50,
+    bounceSettleSeconds: 0.08,
+    baseMistake: 0.025,
+    specialMistake: 0.24,
+    pressureMistake: 0.12,
+    weakShotChance: 0.14,
+    shortSliceMin: 0.22,
+    shortSliceMax: 0.42,
+    solidQuality: 0.55,
+    sliceQuality: 0.72,
+    spiritGain: 8,
+  },
+  normal: {
+    speed: 258,
+    ySpeed: 214,
+    minY: SINGLES.rivalTop + 12,
+    maxY: SINGLES.rivalBottom - 12,
+    reach: 82,
+    verticalReach: 56,
+    bounceSettleSeconds: 0.06,
+    baseMistake: 0.018,
+    specialMistake: 0.18,
+    pressureMistake: 0.09,
+    weakShotChance: 0.09,
+    shortSliceMin: 0.18,
+    shortSliceMax: 0.43,
+    solidQuality: 0.64,
+    sliceQuality: 0.78,
+    spiritGain: 10,
+  },
+  hard: {
+    speed: 286,
+    ySpeed: 242,
+    minY: SINGLES.rivalTop + 10,
+    maxY: SINGLES.rivalBottom - 10,
+    reach: 88,
+    verticalReach: 62,
+    bounceSettleSeconds: 0.045,
+    baseMistake: 0.011,
+    specialMistake: 0.13,
+    pressureMistake: 0.07,
+    weakShotChance: 0.05,
+    shortSliceMin: 0.14,
+    shortSliceMax: 0.46,
+    solidQuality: 0.72,
+    sliceQuality: 0.84,
+    spiritGain: 12,
+  },
 };
+
+export const AI = AI_LEVELS[DEFAULT_AI_LEVEL];
 
 export const POINT_RESET_DELAY = 0.8;
 export const GAME_RESET_DELAY = 1.8;

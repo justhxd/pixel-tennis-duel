@@ -1,7 +1,7 @@
 import { createInitialState } from "./game/model.js";
 import { createInput } from "./game/input.js";
 import { renderGame, renderLoadingScreen } from "./game/render.js";
-import { FIXED_TIMESTEP_SECONDS, GAME_HEIGHT, GAME_WIDTH, INPUT_BUFFER_SECONDS } from "./game/constants.js";
+import { AI_LEVEL_OPTIONS, DEFAULT_AI_LEVEL, FIXED_TIMESTEP_SECONDS, GAME_HEIGHT, GAME_WIDTH, INPUT_BUFFER_SECONDS } from "./game/constants.js";
 import { canHitBall, cinematicBlocksPlay, dismissCoach, hitBall, movePlayer, restartMatch, stepBall, stepCharge, stepRival, togglePause, tryChargeHit, updateShotPreview } from "./game/model.js";
 import { DEFAULT_CHARACTER_ID, loadGameAssets, PLAYER_CHARACTER_OPTIONS } from "./game/assets.js";
 import { createGameAudio } from "./game/audio.js";
@@ -14,6 +14,8 @@ const startButton = document.querySelector("#startGame");
 const startStatus = document.querySelector("#startStatus");
 const characterChoices = document.querySelector("#characterChoices");
 const selectedCharacterName = document.querySelector("#selectedCharacterName");
+const rivalLevelChoices = document.querySelector("#rivalLevelChoices");
+const selectedRivalLevelName = document.querySelector("#selectedRivalLevelName");
 canvas.width = GAME_WIDTH;
 canvas.height = GAME_HEIGHT;
 
@@ -36,6 +38,7 @@ loadGameAssets()
       startStatus.textContent = "准备开始";
     }
     renderCharacterChoices();
+    renderRivalLevelChoices();
   })
   .catch((error) => {
     console.error(error);
@@ -53,10 +56,12 @@ let lastSnapshot = input.snapshot();
 let renderClock = 0;
 let gameStarted = false;
 let selectedCharacterId = DEFAULT_CHARACTER_ID;
+let selectedRivalLevel = DEFAULT_AI_LEVEL;
 
 startButton?.addEventListener("click", () => {
   if (!assets) return;
   state.player.characterId = selectedCharacterId;
+  state.rivalLevel = selectedRivalLevel;
   gameStarted = true;
   previousTime = performance.now();
   accumulator = 0;
@@ -132,6 +137,41 @@ function updateSelectedCharacterLabel() {
   const option = PLAYER_CHARACTER_OPTIONS.find((item) => item.id === selectedCharacterId) ?? PLAYER_CHARACTER_OPTIONS[0];
   if (selectedCharacterName && option) {
     selectedCharacterName.textContent = option.name;
+  }
+}
+
+function renderRivalLevelChoices() {
+  if (!rivalLevelChoices) return;
+  rivalLevelChoices.textContent = "";
+
+  for (const option of AI_LEVEL_OPTIONS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `level-card${option.id === selectedRivalLevel ? " is-selected" : ""}`;
+    button.dataset.rivalLevel = option.id;
+    button.setAttribute("aria-pressed", option.id === selectedRivalLevel ? "true" : "false");
+
+    const name = document.createElement("strong");
+    name.textContent = option.name;
+    const description = document.createElement("span");
+    description.textContent = option.description;
+    button.append(name, description);
+    button.addEventListener("click", () => {
+      selectedRivalLevel = option.id;
+      state.rivalLevel = selectedRivalLevel;
+      updateSelectedRivalLevelLabel();
+      renderRivalLevelChoices();
+    });
+    rivalLevelChoices.append(button);
+  }
+
+  updateSelectedRivalLevelLabel();
+}
+
+function updateSelectedRivalLevelLabel() {
+  const option = AI_LEVEL_OPTIONS.find((item) => item.id === selectedRivalLevel) ?? AI_LEVEL_OPTIONS[0];
+  if (selectedRivalLevelName && option) {
+    selectedRivalLevelName.textContent = option.name;
   }
 }
 
