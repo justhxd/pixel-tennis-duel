@@ -285,17 +285,24 @@ function drawBallTrail(ctx, state) {
   }
 
   const charge = state.ball.charge ?? 0;
-  const points = state.ball.trail.slice(0, charge > 0 ? 8 : 5);
+  const slice = state.ball.spin === "slice";
+  const points = state.ball.trail.slice(0, charge > 0 || slice ? 8 : 5);
   ctx.strokeStyle = state.ball.special
     ? "rgba(255, 230, 93, 0.48)"
-    : charge > 0
-      ? "rgba(255, 230, 93, 0.62)"
-      : "rgba(184, 244, 255, 0.34)";
-  ctx.lineWidth = state.ball.special ? 4 : charge > 0 ? 4 : 2;
+    : slice
+      ? "rgba(79, 255, 196, 0.58)"
+      : charge > 0
+        ? "rgba(255, 230, 93, 0.62)"
+        : "rgba(184, 244, 255, 0.34)";
+  ctx.lineWidth = state.ball.special ? 4 : charge > 0 ? 4 : slice ? 3 : 2;
   ctx.beginPath();
   ctx.moveTo(state.ball.x, ballScreenY(state.ball));
   points.forEach((point) => ctx.lineTo(point.x, ballScreenY(point)));
   ctx.stroke();
+
+  if (slice) {
+    drawSliceTrail(ctx, state.ball, points);
+  }
 }
 
 function drawLandingMarker(ctx, state, assets) {
@@ -368,6 +375,9 @@ function drawBall(ctx, state, assets) {
     if (state.ball.special || charge > 0) {
       drawSpecialTrail(ctx, assets, state.ball);
     }
+    if (state.ball.spin === "slice") {
+      drawSliceBallAura(ctx, state.ball, visual);
+    }
     if (state.flash > 0.05) {
       drawHitFlash(ctx, assets, state.ball.x, drawY, state.flash);
     }
@@ -420,6 +430,59 @@ function drawLandingImpact(ctx, visual) {
   ctx.globalAlpha = 0.36 * visual.impactProgress;
   ctx.fillStyle = "#7ee7ff";
   ctx.fillRect(visual.x - 2, visual.impactY - 1, 4, 2);
+  ctx.restore();
+}
+
+function drawSliceTrail(ctx, ball, points) {
+  const visiblePoints = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  if (visiblePoints.length < 2) {
+    return;
+  }
+
+  const current = { x: ball.x, y: ballScreenY(ball) };
+  const previous = visiblePoints[Math.min(3, visiblePoints.length - 1)];
+  const dx = current.x - previous.x;
+  const dy = current.y - ballScreenY(previous);
+  const angle = Math.atan2(dy, dx);
+  const speedScale = clamp(Math.hypot(dx, dy) / 42, 0.45, 1);
+  const phase = (ball.elapsed ?? ball.bounceAge ?? 0) * 18;
+
+  ctx.save();
+  ctx.translate(current.x, current.y);
+  ctx.rotate(angle);
+  ctx.lineCap = "round";
+  for (let i = 0; i < 2; i += 1) {
+    const offset = i === 0 ? -8 : 8;
+    const wave = Math.sin(phase + i * Math.PI) * 4;
+    ctx.globalAlpha = (0.42 - i * 0.1) * speedScale;
+    ctx.strokeStyle = i === 0 ? "#4fffc4" : "#b8fff3";
+    ctx.lineWidth = i === 0 ? 2.4 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-54 * speedScale, offset + wave);
+    ctx.quadraticCurveTo(-30 * speedScale, offset * 0.25 - wave, -7, -offset * 0.35);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSliceBallAura(ctx, ball, visual) {
+  const phase = ((ball.elapsed ?? ball.bounceAge ?? 0) * 16) % (Math.PI * 2);
+  const radius = (ball.phase === "bounced" ? 10 : 12) * BALL_VISUAL.sizeScale;
+
+  ctx.save();
+  ctx.translate(ball.x, visual.screenY);
+  ctx.rotate(phase);
+  ctx.globalAlpha = ball.phase === "bounced" ? 0.52 : 0.68;
+  ctx.strokeStyle = "#4fffc4";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, -0.15 * Math.PI, 0.75 * Math.PI);
+  ctx.stroke();
+  ctx.globalAlpha *= 0.7;
+  ctx.strokeStyle = "#eafffb";
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.35, 0.95 * Math.PI, 1.48 * Math.PI);
+  ctx.stroke();
   ctx.restore();
 }
 
