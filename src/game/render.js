@@ -1275,18 +1275,23 @@ function drawDpad(ctx, input) {
   ctx.stroke();
 }
 
+function drawControlButtonShadow(ctx, x, y, size, pressed = false, enabled = true) {
+  const squash = pressed ? 0.82 : 1;
+  ctx.save();
+  ctx.globalAlpha = enabled ? pressed ? 0.42 : 0.34 : 0.2;
+  ctx.fillStyle = "rgba(4, 8, 12, 0.78)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + size * 0.56 + (pressed ? 2 : 6), size * 0.35 * squash, size * 0.105 * squash, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawSprintButton(ctx, image, x, y, size, enabled, pressed) {
   const buttonSize = pressed ? size * 0.92 : size;
   const offsetY = pressed ? 3 : 0;
   const radius = buttonSize / 2;
 
-  ctx.save();
-  ctx.globalAlpha = enabled ? 0.92 : 0.46;
-  ctx.fillStyle = pressed ? "rgba(47, 38, 11, 0.9)" : "rgba(9, 15, 23, 0.78)";
-  ctx.beginPath();
-  ctx.ellipse(x, y + size / 2 + (pressed ? 2 : 6), size * 0.34, size * 0.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  drawControlButtonShadow(ctx, x, y, size, pressed, enabled);
 
   ctx.save();
   ctx.globalAlpha = enabled ? 0.96 : 0.46;
@@ -1323,13 +1328,7 @@ function drawImageButton(ctx, image, x, y, size, enabled, ringColor, pressed = f
   const offsetY = pressed ? 4 : 0;
   const radius = buttonSize / 2;
 
-  ctx.save();
-  ctx.globalAlpha = enabled ? 0.96 : 0.5;
-  ctx.fillStyle = pressed ? "rgba(9, 13, 16, 0.48)" : "rgba(6, 10, 14, 0.38)";
-  ctx.beginPath();
-  ctx.ellipse(x, y + size / 2 + (pressed ? 2 : 7), size * 0.36, size * 0.12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  drawControlButtonShadow(ctx, x, y, size, pressed, enabled);
 
   ctx.save();
   ctx.globalAlpha = enabled ? 0.96 : 0.5;
@@ -1384,6 +1383,8 @@ function drawSpecialButtonProgress(ctx, image, x, y, size, progress, pulseSeed =
   const iconX = x - radius;
   const iconY = y - radius;
   const pulse = ready ? 1 + Math.sin(pulseSeed * 34) * 0.04 : 1;
+
+  drawControlButtonShadow(ctx, x, y, size, false, true);
 
   ctx.save();
   ctx.translate(x, y);
