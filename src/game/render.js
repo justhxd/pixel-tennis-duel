@@ -824,7 +824,7 @@ function drawControls(ctx, state, input, assets, clock = 0) {
 
   const chargeDisplay = input.hitHeld ? Math.max(0.08, state.player.charge) : state.player.charge;
   const sprintReady = (state.player.spirit ?? 0) >= SPRINT.minStartSpirit;
-  drawSprintButton(ctx, 198, 688, 52, sprintReady, Boolean(input.sprintHeld && sprintReady));
+  drawSprintButton(ctx, assets?.sprintButton, 198, 688, 52, sprintReady, Boolean(input.sprintHeld && sprintReady));
   drawImageButton(ctx, assets?.hitButton, 340, 680, 88, true, input.hitHeld ? "#ffe65d" : "#ffc75a", input.hitHeld);
   drawChargeSlotImage(ctx, assets, 392, 622, 30, 116, chargeDisplay);
   drawSpecialButtonProgress(ctx, assets?.specialButton, 258, 688, 64, (state.player.spirit ?? 0) / 100, clock);
@@ -1275,25 +1275,46 @@ function drawDpad(ctx, input) {
   ctx.stroke();
 }
 
-function drawSprintButton(ctx, x, y, size, enabled, pressed) {
-  const radius = size / 2;
+function drawSprintButton(ctx, image, x, y, size, enabled, pressed) {
+  const buttonSize = pressed ? size * 0.92 : size;
+  const offsetY = pressed ? 3 : 0;
+  const radius = buttonSize / 2;
 
   ctx.save();
   ctx.globalAlpha = enabled ? 0.92 : 0.46;
   ctx.fillStyle = pressed ? "rgba(47, 38, 11, 0.9)" : "rgba(9, 15, 23, 0.78)";
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.ellipse(x, y + size / 2 + (pressed ? 2 : 6), size * 0.34, size * 0.1, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
 
-  ctx.strokeStyle = pressed ? "#fff1a8" : enabled ? "#ffe65d" : "#6b7780";
-  ctx.lineWidth = pressed ? 3 : 2;
-  ctx.beginPath();
-  ctx.arc(x, y, radius - 3, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = enabled ? 0.96 : 0.46;
+  ctx.translate(0, offsetY);
+  if (image) {
+    ctx.drawImage(image, x - buttonSize / 2, y - buttonSize / 2, buttonSize, buttonSize);
+  } else {
+    ctx.fillStyle = pressed ? "rgba(47, 38, 11, 0.9)" : "rgba(9, 15, 23, 0.78)";
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = pressed ? "#fff1a8" : enabled ? "#ffe65d" : "#6b7780";
+    ctx.lineWidth = pressed ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(x, y, radius - 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = enabled ? "#fff7c8" : "#8fa4b5";
+    triangle(ctx, x - 12, y - 10, x - 2, y, x - 12, y + 10);
+    triangle(ctx, x + 2, y - 10, x + 12, y, x + 2, y + 10);
+  }
 
-  ctx.fillStyle = enabled ? "#fff7c8" : "#8fa4b5";
-  triangle(ctx, x - 12, y - 10, x - 2, y, x - 12, y + 10);
-  triangle(ctx, x + 2, y - 10, x + 12, y, x + 2, y + 10);
+  if (pressed) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius - 3, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "rgba(255, 241, 168, 0.16)";
+    ctx.fillRect(x - radius, y - radius, buttonSize, buttonSize * 0.5);
+  }
   ctx.restore();
 }
 

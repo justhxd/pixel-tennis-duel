@@ -170,6 +170,7 @@ export const ASSET_PATHS = {
   specialTrail: "./public/assets/sprites/special-trail-v2.png",
   landingRing: "./public/assets/sprites/landing-ring.png",
   hitButton: "./public/assets/sprites/hit-button.png",
+  sprintButton: "./public/assets/sprites/sprint-button-winged-v1.png",
   specialButton: "./public/assets/sprites/special-button.png",
   chargeMeter: "./public/assets/sprites/charge-meter-vertical.png",
   specialCutin: "./public/assets/sprites/manga-special-cutin-imagegen-v1.png",
