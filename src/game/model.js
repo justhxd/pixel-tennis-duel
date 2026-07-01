@@ -13,6 +13,7 @@ import {
   SERVE_COUNTDOWN_SECONDS,
   SHOT,
   SINGLES,
+  SPRINT,
   STRIKE_HEIGHT,
 } from "./constants.js";
 
@@ -90,6 +91,7 @@ export function createInitialState() {
       actionTimer: 0,
       charge: 0,
       charging: false,
+      sprinting: false,
     },
     rival: {
       x: 216,
@@ -102,6 +104,7 @@ export function createInitialState() {
       actionTimer: 0,
       charge: 0,
       charging: false,
+      sprinting: false,
     },
     ball: createServeBall(),
   };
@@ -119,8 +122,21 @@ export function moveSide(state, side = "player", input, dt) {
 
   const actor = side === "rival" ? state.rival : state.player;
   const length = Math.hypot(input.x, input.y) || 1;
-  const dx = (input.x / length) * PLAYER_SPEED * dt;
-  const dy = (input.y / length) * PLAYER_SPEED * dt;
+  const moving = Math.abs(input.x) > 0.01 || Math.abs(input.y) > 0.01;
+  const canSprint = side === "player"
+    && moving
+    && input.sprint
+    && (actor.stamina ?? 0) > SPRINT.minStartStamina;
+  const speed = PLAYER_SPEED * (canSprint ? SPRINT.speedMultiplier : 1);
+  const dx = (input.x / length) * speed * dt;
+  const dy = (input.y / length) * speed * dt;
+
+  actor.sprinting = canSprint;
+  actor.stamina = clamp(
+    (actor.stamina ?? 100) + (canSprint ? -SPRINT.drainPerSecond : SPRINT.recoverPerSecond) * dt,
+    0,
+    100,
+  );
 
   actor.x = clamp(actor.x + dx, COURT.left, COURT.right);
   actor.y = side === "rival"
@@ -602,6 +618,8 @@ export function restartMatch(state) {
   state.player.actionTimer = 0;
   state.player.charge = 0;
   state.player.charging = false;
+  state.player.sprinting = false;
+  state.player.stamina = 100;
   state.rival.action = "idle";
   state.rival.actionTimer = 0;
   state.rival.charge = 0;
@@ -674,6 +692,8 @@ function resetRally(state) {
   state.player.actionTimer = 0;
   state.player.charge = 0;
   state.player.charging = false;
+  state.player.sprinting = false;
+  state.player.stamina = 100;
   state.rival.action = "idle";
   state.rival.actionTimer = 0;
   state.rival.charge = 0;
