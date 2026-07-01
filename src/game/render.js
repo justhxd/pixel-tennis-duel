@@ -378,6 +378,9 @@ function drawBall(ctx, state, assets) {
   const charge = state.ball.charge ?? 0;
   drawBallShadow(ctx, visual);
   drawLandingImpact(ctx, visual);
+  if (state.ball.special) {
+    drawSpecialLandingBurst(ctx, state.ball, visual);
+  }
   if (charge > 0) {
     drawChargeLandingPulse(ctx, state.ball, visual);
   }
@@ -444,6 +447,73 @@ function drawLandingImpact(ctx, visual) {
   ctx.globalAlpha = 0.36 * visual.impactProgress;
   ctx.fillStyle = "#7ee7ff";
   ctx.fillRect(visual.x - 2, visual.impactY - 1, 4, 2);
+  ctx.restore();
+}
+
+function drawSpecialLandingBurst(ctx, ball, visual) {
+  if (visual.impactProgress <= 0) {
+    return;
+  }
+
+  const progress = clamp(1 - visual.impactProgress, 0, 1);
+  const alpha = visual.impactProgress;
+  const palette = ball.lastHitBy === "rival"
+    ? { core: "#ff5d6c", accent: "#ffe65d", spark: "#fff1a8" }
+    : { core: "#7ee7ff", accent: "#ffe65d", spark: "#f7fbff" };
+  const baseRadius = 24 + progress * 54;
+
+  ctx.save();
+  ctx.translate(visual.x, visual.impactY);
+  ctx.lineCap = "round";
+
+  ctx.globalAlpha = 0.58 * alpha;
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, baseRadius, baseRadius * 0.32, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.42 * alpha;
+  ctx.strokeStyle = palette.core;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, baseRadius * 0.64, baseRadius * 0.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.26 * alpha;
+  ctx.strokeStyle = palette.spark;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, baseRadius * 1.28, baseRadius * 0.42, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const rayCount = 10;
+  for (let i = 0; i < rayCount; i += 1) {
+    const angle = (i / rayCount) * Math.PI * 2 + progress * 0.65;
+    const flatY = Math.sin(angle) * 0.36;
+    const inner = 10 + progress * 12;
+    const outer = 34 + progress * (i % 2 === 0 ? 42 : 28);
+    ctx.globalAlpha = (0.28 + (i % 3 === 0 ? 0.18 : 0)) * alpha;
+    ctx.strokeStyle = i % 2 === 0 ? palette.accent : palette.core;
+    ctx.lineWidth = i % 3 === 0 ? 2.2 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle) * inner, flatY * inner);
+    ctx.lineTo(Math.cos(angle) * outer, flatY * outer);
+    ctx.stroke();
+  }
+
+  const shardCount = 8;
+  for (let i = 0; i < shardCount; i += 1) {
+    const angle = (i / shardCount) * Math.PI * 2 - progress * 1.1;
+    const distance = 18 + progress * (26 + (i % 3) * 8);
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance * 0.3;
+    const size = 2 + (i % 2) + progress * 2;
+    ctx.globalAlpha = (0.36 + (i % 2) * 0.18) * alpha;
+    ctx.fillStyle = i % 2 === 0 ? palette.spark : palette.accent;
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  }
+
   ctx.restore();
 }
 
