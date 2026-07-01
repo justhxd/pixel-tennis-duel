@@ -19,6 +19,10 @@ export function createInput(canvas) {
     active: false,
     id: null,
   };
+  const sprintPointer = {
+    active: false,
+    id: null,
+  };
   const blockTouch = (event) => {
     if (event.cancelable) event.preventDefault();
   };
@@ -39,6 +43,9 @@ export function createInput(canvas) {
     }
     if (key === "ShiftLeft" || key === "ShiftRight") {
       commands.special = true;
+    }
+    if (key === "ControlLeft" || key === "ControlRight") {
+      event.preventDefault();
     }
     if (key === "Escape" || key === "KeyP") {
       commands.pause = true;
@@ -88,6 +95,10 @@ export function createInput(canvas) {
       canvas.setPointerCapture(event.pointerId);
     } else if (point.y > 615 && point.x > 225) {
       commands.special = true;
+    } else if (point.y > 615 && point.x > 168) {
+      sprintPointer.active = true;
+      sprintPointer.id = event.pointerId;
+      canvas.setPointerCapture(event.pointerId);
     }
   });
 
@@ -112,6 +123,10 @@ export function createInput(canvas) {
       hitPointer.active = false;
       hitPointer.id = null;
     }
+    if (sprintPointer.id === event.pointerId) {
+      sprintPointer.active = false;
+      sprintPointer.id = null;
+    }
   });
 
   return {
@@ -121,6 +136,7 @@ export function createInput(canvas) {
         movement,
         audioQueued: commands.audio,
         hitHeld: keys.has("Space") || hitPointer.active,
+        sprintHeld: isSprintHeld(keys, sprintPointer),
         hitQueued: commands.hit,
         specialQueued: commands.special,
         pauseQueued: commands.pause,
@@ -137,9 +153,17 @@ export function createInput(canvas) {
         movement: getMovement(keys, pointer),
         pointer: { ...pointer },
         hitHeld: keys.has("Space") || hitPointer.active,
+        sprintHeld: isSprintHeld(keys, sprintPointer),
       };
     },
   };
+}
+
+function isSprintHeld(keys, sprintPointer) {
+  return keys.has("KeyE")
+    || keys.has("ControlLeft")
+    || keys.has("ControlRight")
+    || sprintPointer.active;
 }
 
 function getMovement(keys, pointer) {

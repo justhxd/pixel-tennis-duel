@@ -10,6 +10,11 @@ export const COURT = {
 };
 
 export const PLAYER_SPEED = 250;
+export const SPRINT = {
+  speedMultiplier: 1.45,
+  spiritDrainPerSecond: 22,
+  minStartSpirit: 15,
+};
 export const HIT_RADIUS = 64;
 export const STRIKE_HEIGHT = {
   min: 0,

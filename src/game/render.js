@@ -1,5 +1,5 @@
 import { canHitBall, getPointLabel } from "./model.js";
-import { BALL_VISUAL, CHARGE, COURT, GAME_HEIGHT, GAME_WIDTH, SERVE_COUNTDOWN_SECONDS, SHOT, SINGLES } from "./constants.js";
+import { BALL_VISUAL, CHARGE, COURT, GAME_HEIGHT, GAME_WIDTH, SERVE_COUNTDOWN_SECONDS, SHOT, SINGLES, SPRINT } from "./constants.js";
 import { drawSprite, getCharacterFrame, getCinematicAssetKey, SPRITES } from "./assets.js";
 
 const RESULT_CHARACTER = {
@@ -231,6 +231,7 @@ function drawPlayer(ctx, state, player, color, side, assets, clock) {
   const shadowW = side === "bottom" ? 34 : 28;
   ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
   ctx.fillRect(player.x - shadowW / 2, player.y + 17, shadowW, 8);
+  drawSprintWake(ctx, player, side);
 
   const spriteClock = getPlayerSpriteClock(state, player, clock);
   const spriteSide = player.spriteSide ?? side;
@@ -267,6 +268,25 @@ function drawPlayer(ctx, state, player, color, side, assets, clock) {
     ctx.fillRect(racketX - 13, racketY - 13, 26, 4);
     ctx.fillRect(racketX - 4, racketY - 22, 8, 26);
   }
+}
+
+function drawSprintWake(ctx, player, side) {
+  if (!player.sprinting) {
+    return;
+  }
+
+  const color = side === "bottom" ? "#ffe65d" : "#ff9aa4";
+  ctx.save();
+  ctx.globalAlpha = 0.36;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y + 8, 24, Math.PI * 0.08, Math.PI * 0.92);
+  ctx.stroke();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = color;
+  ctx.fillRect(player.x - 20, player.y + 18, 40, 3);
+  ctx.restore();
 }
 
 function getPlayerSpriteClock(state, player, clock) {
@@ -803,6 +823,8 @@ function drawControls(ctx, state, input, assets, clock = 0) {
   ctx.fillRect(knobX - 12, knobY - 12, 24, 24);
 
   const chargeDisplay = input.hitHeld ? Math.max(0.08, state.player.charge) : state.player.charge;
+  const sprintReady = (state.player.spirit ?? 0) >= SPRINT.minStartSpirit;
+  drawSprintButton(ctx, 198, 688, 52, sprintReady, Boolean(input.sprintHeld && sprintReady));
   drawImageButton(ctx, assets?.hitButton, 340, 680, 88, true, input.hitHeld ? "#ffe65d" : "#ffc75a", input.hitHeld);
   drawChargeSlotImage(ctx, assets, 392, 622, 30, 116, chargeDisplay);
   drawSpecialButtonProgress(ctx, assets?.specialButton, 258, 688, 64, (state.player.spirit ?? 0) / 100, clock);
@@ -1251,6 +1273,28 @@ function drawDpad(ctx, input) {
   ctx.fill();
   ctx.strokeStyle = "#79d6ff";
   ctx.stroke();
+}
+
+function drawSprintButton(ctx, x, y, size, enabled, pressed) {
+  const radius = size / 2;
+
+  ctx.save();
+  ctx.globalAlpha = enabled ? 0.92 : 0.46;
+  ctx.fillStyle = pressed ? "rgba(47, 38, 11, 0.9)" : "rgba(9, 15, 23, 0.78)";
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = pressed ? "#fff1a8" : enabled ? "#ffe65d" : "#6b7780";
+  ctx.lineWidth = pressed ? 3 : 2;
+  ctx.beginPath();
+  ctx.arc(x, y, radius - 3, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = enabled ? "#fff7c8" : "#8fa4b5";
+  triangle(ctx, x - 12, y - 10, x - 2, y, x - 12, y + 10);
+  triangle(ctx, x + 2, y - 10, x + 12, y, x + 2, y + 10);
+  ctx.restore();
 }
 
 function drawImageButton(ctx, image, x, y, size, enabled, ringColor, pressed = false) {
