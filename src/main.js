@@ -195,7 +195,7 @@ function frame(time) {
   const controls = state.controls;
   handleAudioControls(controls);
   if (state.ui?.coachVisible) {
-    if (controls.hitHeld || controls.sprintHeld || controls.hitQueued || controls.specialQueued || controls.pauseQueued || controls.restartQueued) {
+    if (controls.hitHeld || controls.hitQueued || controls.specialQueued || controls.pauseQueued || controls.restartQueued) {
       audio.unlock();
       dismissCoach(state);
       state.player.charge = 0;
@@ -268,7 +268,7 @@ function frame(time) {
 
   while (accumulator >= FIXED_TIMESTEP_SECONDS) {
     const step = FIXED_TIMESTEP_SECONDS;
-    movePlayer(state, { ...controls.movement, sprint: controls.sprintHeld }, step);
+    movePlayer(state, controls.movement, step);
     stepCharge(state, controls.hitHeld, step);
     if (specialBuffer > 0 && hitBall(state, { x: controls.movement.x, y: controls.movement.y, special: true })) {
       specialBuffer = 0;
@@ -303,7 +303,7 @@ function handleAudioControls(controls) {
     controls.audioQueued = false;
     return;
   }
-  if (controls.hitHeld || controls.sprintHeld || controls.hitQueued || controls.specialQueued || controls.pauseQueued || controls.restartQueued) {
+  if (controls.hitHeld || controls.hitQueued || controls.specialQueued || controls.pauseQueued || controls.restartQueued) {
     audio.unlock();
   }
   state.audioMuted = audio.muted;
