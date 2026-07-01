@@ -286,20 +286,28 @@ function drawBallTrail(ctx, state) {
 
   const charge = state.ball.charge ?? 0;
   const slice = state.ball.spin === "slice";
+  const chargeTier = getChargeTier(charge);
   const points = state.ball.trail.slice(0, charge > 0 || slice ? 8 : 5);
   ctx.strokeStyle = state.ball.special
     ? "rgba(255, 230, 93, 0.48)"
     : slice
       ? "rgba(79, 255, 196, 0.58)"
-      : charge > 0
-        ? "rgba(255, 230, 93, 0.62)"
-        : "rgba(184, 244, 255, 0.34)";
-  ctx.lineWidth = state.ball.special ? 4 : charge > 0 ? 4 : slice ? 3 : 2;
+      : chargeTier === 2
+        ? "rgba(255, 230, 93, 0.78)"
+        : chargeTier === 1
+          ? "rgba(255, 206, 82, 0.64)"
+          : charge > 0
+            ? "rgba(255, 230, 93, 0.42)"
+            : "rgba(184, 244, 255, 0.34)";
+  ctx.lineWidth = state.ball.special ? 4 : chargeTier === 2 ? 5 : charge > 0 ? 4 : slice ? 3 : 2;
   ctx.beginPath();
   ctx.moveTo(state.ball.x, ballScreenY(state.ball));
   points.forEach((point) => ctx.lineTo(point.x, ballScreenY(point)));
   ctx.stroke();
 
+  if (charge > 0) {
+    drawChargeTrailAccents(ctx, state.ball, points, chargeTier);
+  }
   if (slice) {
     drawSliceTrail(ctx, state.ball, points);
   }
@@ -367,13 +375,19 @@ function drawBall(ctx, state, assets) {
   }
   const visual = getBallVisualMetrics(state.ball);
   const drawY = visual.screenY;
+  const charge = state.ball.charge ?? 0;
   drawBallShadow(ctx, visual);
   drawLandingImpact(ctx, visual);
+  if (charge > 0) {
+    drawChargeLandingPulse(ctx, state.ball, visual);
+  }
 
   if (assets?.tennisBall) {
-    const charge = state.ball.charge ?? 0;
     if (state.ball.special || charge > 0) {
       drawSpecialTrail(ctx, assets, state.ball);
+    }
+    if (charge > 0) {
+      drawChargeBallAura(ctx, state.ball, visual);
     }
     if (state.ball.spin === "slice") {
       drawSliceBallAura(ctx, state.ball, visual);
@@ -385,10 +399,10 @@ function drawBall(ctx, state, assets) {
     const size = baseSize * BALL_VISUAL.sizeScale;
     if (charge > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.45;
-      ctx.fillStyle = "#ffe65d";
+      ctx.globalAlpha = 0.28 + charge * 0.24;
+      ctx.fillStyle = charge >= CHARGE.maxLabelLevel ? "#fff1a8" : "#ffe65d";
       ctx.beginPath();
-      ctx.arc(state.ball.x, drawY, size * 0.72 * visual.squashX, 0, Math.PI * 2);
+      ctx.arc(state.ball.x, drawY, size * (0.78 + charge * 0.28) * visual.squashX, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -430,6 +444,106 @@ function drawLandingImpact(ctx, visual) {
   ctx.globalAlpha = 0.36 * visual.impactProgress;
   ctx.fillStyle = "#7ee7ff";
   ctx.fillRect(visual.x - 2, visual.impactY - 1, 4, 2);
+  ctx.restore();
+}
+
+function getChargeTier(charge) {
+  if (charge >= CHARGE.maxLabelLevel) return 2;
+  if (charge >= CHARGE.minFeedbackLevel) return 1;
+  return charge > 0 ? 0 : -1;
+}
+
+function drawChargeTrailAccents(ctx, ball, points, tier) {
+  const charge = clamp(ball.charge ?? 0, 0, 1);
+  const visiblePoints = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  if (visiblePoints.length < 2) {
+    return;
+  }
+
+  const current = { x: ball.x, y: ballScreenY(ball) };
+  const previous = visiblePoints[Math.min(3, visiblePoints.length - 1)];
+  const dx = current.x - previous.x;
+  const dy = current.y - ballScreenY(previous);
+  const angle = Math.atan2(dy, dx);
+  const particleCount = tier === 2 ? 7 : tier === 1 ? 5 : 3;
+  const phase = ((ball.elapsed ?? ball.bounceAge ?? 0) * 24) + charge * 3;
+
+  ctx.save();
+  ctx.translate(current.x, current.y);
+  ctx.rotate(angle);
+  ctx.lineCap = "round";
+  if (tier >= 1) {
+    ctx.globalAlpha = tier === 2 ? 0.46 : 0.28;
+    ctx.strokeStyle = tier === 2 ? "#fff1a8" : "#ffe65d";
+    ctx.lineWidth = tier === 2 ? 2.4 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-72 - charge * 14, -7);
+    ctx.quadraticCurveTo(-42, -15 - charge * 5, -12, -5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-64 - charge * 12, 8);
+    ctx.quadraticCurveTo(-38, 16 + charge * 4, -9, 5);
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < particleCount; i += 1) {
+    const t = (i + 1) / (particleCount + 1);
+    const flicker = Math.sin(phase + i * 1.7);
+    const x = -10 - t * (54 + charge * 30);
+    const y = flicker * (5 + tier * 2) + (i % 2 === 0 ? -5 : 5);
+    const size = (1.2 + charge * 2.1) * (tier === 2 && i % 3 === 0 ? 1.45 : 1);
+    ctx.globalAlpha = 0.36 + charge * 0.38 - t * 0.16;
+    ctx.fillStyle = tier === 2 && i % 2 === 0 ? "#fff7c8" : "#ffe65d";
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  }
+  ctx.restore();
+}
+
+function drawChargeBallAura(ctx, ball, visual) {
+  const charge = clamp(ball.charge ?? 0, 0, 1);
+  const tier = getChargeTier(charge);
+  const phase = ((ball.elapsed ?? ball.bounceAge ?? 0) * 14) % (Math.PI * 2);
+  const radius = (10 + charge * 10) * BALL_VISUAL.sizeScale;
+
+  ctx.save();
+  ctx.translate(ball.x, visual.screenY);
+  ctx.rotate(phase);
+  ctx.globalAlpha = 0.24 + charge * 0.34;
+  ctx.strokeStyle = tier === 2 ? "#fff1a8" : "#ffe65d";
+  ctx.lineWidth = tier === 2 ? 2 : 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, -0.18 * Math.PI, 0.7 * Math.PI);
+  ctx.stroke();
+  if (tier >= 1) {
+    ctx.globalAlpha *= 0.72;
+    ctx.strokeStyle = "#ffb84f";
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.42, 0.95 * Math.PI, 1.62 * Math.PI);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawChargeLandingPulse(ctx, ball, visual) {
+  if ((visual.impactProgress <= 0) || (ball.charge ?? 0) <= 0) {
+    return;
+  }
+
+  const charge = clamp(ball.charge ?? 0, 0, 1);
+  const tier = getChargeTier(charge);
+  const radius = visual.impactRadius + 8 + charge * 22;
+  ctx.save();
+  ctx.globalAlpha = visual.impactProgress * (0.18 + charge * 0.28);
+  ctx.strokeStyle = tier === 2 ? "#fff1a8" : "#ffe65d";
+  ctx.lineWidth = tier === 2 ? 3 : 2;
+  ctx.beginPath();
+  ctx.ellipse(visual.x, visual.impactY, radius, radius * 0.32, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  if (tier === 2) {
+    ctx.globalAlpha *= 0.7;
+    ctx.fillStyle = "#fff7c8";
+    ctx.fillRect(visual.x - 2, visual.impactY - 2, 4, 4);
+  }
   ctx.restore();
 }
 
