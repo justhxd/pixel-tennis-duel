@@ -935,13 +935,14 @@ function drawCoachOverlay(ctx, state) {
   ctx.save();
   ctx.fillStyle = "rgba(5, 10, 15, 0.54)";
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  panel(ctx, 48, 210, 336, 226, "rgba(9, 15, 23, 0.93)");
-  text(ctx, "准备好了吗", 216, 244, 24, "#ffe65d", "center");
-  text(ctx, "移动  WASD / 摇杆", 216, 286, 13, "#d4e4ee", "center");
-  text(ctx, "击球  空格 / 金色键", 216, 316, 13, "#d4e4ee", "center");
-  text(ctx, "必杀  SHIFT / 蓝色键", 216, 346, 13, "#d4e4ee", "center");
-  text(ctx, "先到 6 局，领先 2 局获胜", 216, 376, 12, "#8fa4b5", "center");
-  text(ctx, "击球开始", 216, 414, 13, "#7ee7ff", "center");
+  panel(ctx, 48, 204, 336, 252, "rgba(9, 15, 23, 0.93)");
+  text(ctx, "准备好了吗", 216, 240, 24, "#ffe65d", "center");
+  text(ctx, "移动  WASD / 摇杆", 216, 282, 13, "#d4e4ee", "center");
+  text(ctx, "冲刺  E / CTRL / 翼鞋键", 216, 310, 13, "#d4e4ee", "center");
+  text(ctx, "击球  空格 / 金色键", 216, 338, 13, "#d4e4ee", "center");
+  text(ctx, "必杀  SHIFT / 蓝色键", 216, 366, 13, "#d4e4ee", "center");
+  text(ctx, "先到 6 局，领先 2 局获胜", 216, 394, 12, "#8fa4b5", "center");
+  text(ctx, "击球开始", 216, 428, 13, "#7ee7ff", "center");
   ctx.restore();
 }
 
