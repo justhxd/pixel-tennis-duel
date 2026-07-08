@@ -1,4 +1,4 @@
-# Tennis
+# [pixel-tennis-duel](https://github.com/justhxd/pixel-tennis-duel)
 
 这是一个 432x768 竖屏像素网球小游戏，使用原生 `HTML5 Canvas`、ES Modules 和 Web Audio 实现。项目没有打包工具、没有 npm 依赖，也不依赖 Phaser、Pixi、Three.js 等游戏框架。
 
