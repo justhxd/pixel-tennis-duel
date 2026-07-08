@@ -1,24 +1,207 @@
 # Tennis
 
-这是一个 432x768 竖屏像素网球游戏项目。项目使用原生 `HTML5 Canvas`、ES Modules 和 Web Audio，不依赖 Phaser、Pixi 或 Three.js。本文档是项目专用的素材扩展手册，后续新增角色、球场、UI、VFX 或漫画 cut-in 时优先参考这里。
+这是一个 432x768 竖屏像素网球小游戏，使用原生 `HTML5 Canvas`、ES Modules 和 Web Audio 实现。项目没有打包工具、没有 npm 依赖，也不依赖 Phaser、Pixi、Three.js 等游戏框架。
 
-## Run
+适合直接作为静态网页运行，也适合继续扩展角色、球场、UI、VFX 和漫画 cut-in 素材。
 
-项目是静态网页，入口是 `index.html`，游戏入口脚本是 `src/main.js`。
+## 游戏截图
 
-推荐用本地静态服务器运行：
+### 开始界面
+
+启动游戏后会先进入角色与难度选择界面，可以选择不同角色和对手等级后开始比赛。
+
+![游戏开始界面](docs/screenshots/start-screen.png)
+
+### 游戏介绍
+
+比赛开始前会显示操作说明，包含键盘和触屏对应的移动、冲刺、击球与必杀操作。
+
+![游戏介绍界面](docs/screenshots/intro-screen.png)
+
+### 游戏过程
+
+正式对战时会显示竖屏网球场、顶部比分 HUD、触屏摇杆和技能按钮，玩家需要移动接球并把球打回对手半场。
+
+![游戏过程界面](docs/screenshots/gameplay-screen.png)
+
+## 功能概览
+
+- 竖屏单机网球对战。
+- 角色选择：默认男角色、青蓝女角色、紫发女角色、梅影女角色。
+- 对手难度选择：简单、普通、困难。
+- 支持键盘和触屏操作。
+- 包含蓄力击球、冲刺、必杀球、暂停、重开、静音。
+- 使用本地图片素材和 Web Audio 合成音效，不需要联网加载资源。
+
+## 环境要求
+
+必需：
+
+- 一个现代浏览器，例如 Chrome、Edge、Firefox 或 Safari。
+- 一个本地静态服务器。最简单的方式是安装 Python 3。
+
+不需要：
+
+- 不需要安装 Node.js。
+- 不需要运行 `npm install`。
+- 不需要数据库、后端服务或构建步骤。
+
+> 说明：项目入口是 `index.html`，但不建议直接双击打开。因为项目使用 ES Modules 和本地图片资源，部分浏览器会因为 `file://` 本地文件策略导致模块或资源加载失败。
+
+## 快速开始
+
+### 获取代码
+
+如果你熟悉 Git，可以运行：
+
+```powershell
+git clone <仓库地址>
+cd <项目目录>
+```
+
+如果你不熟悉 Git，可以在 GitHub 页面点击 `Code` -> `Download ZIP`，解压后进入项目文件夹。
+
+下面所有命令都需要在项目根目录运行，也就是能看到 `index.html` 的那个目录。
+
+### Windows 一键启动
+
+如果你在 Windows 上，并且已经安装 Python 3，可以直接双击：
+
+```text
+start-game.bat
+```
+
+脚本会自动：
+
+1. 在 `8000-8010` 之间找一个可用端口。
+2. 启动本地静态服务器。
+3. 打开浏览器访问游戏。
+
+如果提示找不到 Python，请先安装 Python 3，然后重新运行 `start-game.bat`。
+
+### 手动启动
+
+在项目根目录打开终端，运行：
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-然后打开：
+如果你使用 Windows 的 Python Launcher，也可以运行：
+
+```powershell
+py -3 -m http.server 8000 --bind 127.0.0.1
+```
+
+然后在浏览器打开：
 
 ```text
 http://127.0.0.1:8000/
 ```
 
-不要直接双击 `index.html` 作为主要测试方式，因为 ES Module 和图片资源路径在部分浏览器环境下会受到本地文件策略影响。
+### 没有 Python 时的备选方式
+
+如果你已经安装 Node.js，也可以任选一个静态服务器工具运行，例如：
+
+```powershell
+npx serve .
+```
+
+或：
+
+```powershell
+npx http-server .
+```
+
+这只是备选方式，不是项目依赖。使用 `npx` 时会临时下载对应工具。
+
+## 操作方式
+
+键盘：
+
+- `W` / `A` / `S` / `D` 或方向键：移动。
+- 按住 `Space`：蓄力。
+- 松开 `Space`：击球。
+- 按住 `E` 或 `Ctrl`：冲刺。
+- `Shift`：必杀球。
+- `P` 或 `Esc`：暂停 / 继续。
+- `R`：重开比赛。
+- `M`：静音 / 取消静音。
+
+触屏：
+
+- 左下角摇杆：移动。
+- 右下角击球按钮：按住蓄力，松开击球。
+- 右下角冲刺按钮：按住冲刺。
+- 右下角必杀按钮：释放必杀球。
+- 顶部图标：静音、重开、暂停。
+
+## 项目结构
+
+```text
+.
+├─ index.html                 # 页面入口
+├─ start-game.bat             # Windows 一键启动脚本
+├─ start-game.ps1             # Windows 启动脚本实现
+├─ scripts/
+│  └─ git-checkpoint.ps1      # 本项目的 Git checkpoint 辅助脚本
+├─ src/
+│  ├─ main.js                 # 游戏入口、主循环、开始界面
+│  ├─ styles.css              # 页面和开始界面样式
+│  └─ game/
+│     ├─ assets.js            # 素材路径、角色配置、图片加载
+│     ├─ audio.js             # Web Audio 音效和音乐
+│     ├─ constants.js         # 游戏参数、球场范围、AI 难度
+│     ├─ input.js             # 键盘和触屏输入
+│     ├─ model.js             # 游戏状态、计分、击球、AI
+│     └─ render.js            # Canvas 绘制
+└─ public/
+   └─ assets/                 # 游戏图片素材
+```
+
+## 开发检查
+
+这个项目没有自动化测试和打包流程。修改 JavaScript 后，至少运行语法检查：
+
+```powershell
+node --check src/main.js
+node --check src/game/assets.js
+node --check src/game/model.js
+node --check src/game/render.js
+```
+
+`node --check` 只检查语法，不会启动游戏。最终仍建议通过本地服务器打开浏览器试玩一遍。
+
+## 常见问题
+
+### 页面空白或一直显示资源加载中
+
+优先确认你是通过 `http://127.0.0.1:8000/` 访问，而不是直接双击 `index.html`。如果仍然失败，打开浏览器开发者工具，查看 Console 或 Network 里是否有图片路径加载失败。
+
+### PowerShell 不能运行脚本
+
+优先双击 `start-game.bat`，它会用 `-ExecutionPolicy Bypass` 启动 `start-game.ps1`。如果你手动运行 PowerShell 脚本，可以使用：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start-game.ps1
+```
+
+### 端口 8000 被占用
+
+手动启动时换一个端口即可，例如：
+
+```powershell
+python -m http.server 8010 --bind 127.0.0.1
+```
+
+然后访问：
+
+```text
+http://127.0.0.1:8010/
+```
+
+`start-game.bat` 会自动在 `8000-8010` 中选择可用端口。
+
 
 ## Architecture
 
@@ -87,7 +270,15 @@ public/assets/sprites/
 `public/assets/sprites`：
 
 - `character-atlas-v4.png`
-  - 玩家和对手角色动作图集。
+  - 默认男角色和红队男对手动作图集。
+- `character-atlas-female-a-draft.png`
+  - 青蓝女角色动作图集。
+- `character-atlas-female-b-draft.png`
+  - 紫发女角色动作图集。
+- `character-atlas-chinese-female-draft-v2.png`
+  - 梅影女角色动作图集。
+- `*-source.png` / `*-checker.png`
+  - 角色素材制作和检查用文件，不是游戏运行必需入口。
 - `tennis-ball-v3.png`
   - 游戏内网球图片。
 - `hit-spark.png`
@@ -98,16 +289,20 @@ public/assets/sprites/
   - 落点提示圈。
 - `hit-button.png`
   - 触屏击球按钮。
+- `sprint-button-winged-v1.png`
+  - 触屏冲刺按钮。
 - `special-button.png`
   - 触屏必杀按钮。
 - `charge-meter-vertical.png`
   - 竖向蓄力槽。
 - `manga-special-cutin-imagegen-v1.png`
-  - 必杀球漫画 cut-in。
+  - 默认必杀球漫画 cut-in。
 - `manga-game-result-imagegen-v1.png`
-  - 单局结果漫画图。
+  - 默认单局结果漫画图。
 - `manga-match-result-imagegen-v1.png`
-  - 比赛结果漫画图。
+  - 默认比赛结果漫画图。
+- `candidates/cinematic-generated-v1/`
+  - 不同角色使用的 special / game / match 漫画图候选资源，当前代码已有部分接入。
 
 ## Character Atlas Contract
 

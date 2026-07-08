@@ -1,0 +1,15 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local dependency and build folders
+node_modules/
+dist/
+coverage/
+
+# Editor folders
+.vscode/
+.idea/
